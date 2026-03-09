@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grab Trip Tracker</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #111827;
+      --accent: #e8eefc;
+      --green: #dff7e6;
+      --red: #fde7e7;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 22px;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #f7f9fc 0%, #eef3f9 100%);
+      color: var(--text);
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 24px));
+      margin: 18px auto 32px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.6fr 0.8fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      border: 1px solid rgba(229,231,235,.75);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #eef2f7;
+      color: #334155;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    .title {
+      font-size: 34px;
+      font-weight: 800;
+      margin-top: 12px;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    .month-box {
+      background: #111827;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100%;
+    }
+
+    .month-box small { color: #cbd5e1; font-size: 13px; }
+    .month-box strong { font-size: 28px; margin-top: 8px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: white;
+      padding: 12px 18px;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .tab-btn.active {
+      background: #111827;
+      color: white;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 15px;
+      background: white;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #9db5ff;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, .08);
+    }
+
+    .button {
+      width: 100%;
+      border: 0;
+      border-radius: 16px;
+      background: #111827;
+      color: white;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+
+    .button:hover { opacity: .95; }
+
+    .helper-box {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 15px;
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .trip-day {
+      margin-bottom: 18px;
+    }
+
+    .trip-day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .trip-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: white;
+    }
+
+    .trip-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid #dbe2ea;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      background: #fff;
+    }
+
+    .pill.dark {
+      background: #111827;
+      color: white;
+      border-color: #111827;
+    }
+
+    .small-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #ef4444;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty {
+      border: 1px dashed #cbd5e1;
+      padding: 28px;
+      text-align: center;
+      color: #64748b;
+      border-radius: 18px;
+      background: #fcfdff;
+    }
+
+    .summary-grid,
+    .expense-stats {
+      display: grid;
+      gap: 14px;
+    }
+
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+    .expense-stats { grid-template-columns: repeat(3, 1fr); margin-bottom: 16px; }
+
+    .soft-box {
+      border-radius: 18px;
+      padding: 15px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+
+    th, td {
+      padding: 13px 12px;
+      border-bottom: 1px solid #edf2f7;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 13px;
+    }
+
+    .money-positive { background: var(--green); }
+    .money-negative { background: var(--red); }
+
+    .row-action {
+      border: 0;
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: #64748b;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .hero, .stats, .grid-2, .summary-grid, .settings-grid, .expense-stats {
+        grid-template-columns: 1fr;
+      }
+      .title { font-size: 28px; }
+      .container { width: min(100% - 16px, 1180px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="card">
+        <div class="badge">🚗 Avanza 1.3 Driver Tracker</div>
+        <h1 class="title">Grab Trip Tracker</h1>
+        <p class="subtitle">
+          Easy website to track your trips, fuel, expenses, and monthly balance.
+          Designed for phone use and simple enough to use every day.
+        </p>
+      </div>
+      <div class="card month-box">
+        <small>This month</small>
+        <strong id="currentMonth"></strong>
+        <p style="margin-top:10px;color:#cbd5e1;font-size:14px;">Data is saved on this phone/browser for 1 month.</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="card"><div class="stat-label">Trips</div><div class="stat-value" id="statTrips">0</div></div>
+      <div class="card"><div class="stat-label">Active days</div><div class="stat-value" id="statDays">0</div></div>
+      <div class="card"><div class="stat-label">Total KM</div><div class="stat-value" id="statKm">0</div></div>
+      <div class="card"><div class="stat-label">Fuel by trips</div><div class="stat-value" id="statFuel">RM 0.00</div></div>
+      <div class="card"><div class="stat-label">Balance left</div><div class="stat-value" id="statBalance">RM 0.00</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tripTab">Add Trip</button>
+      <button class="tab-btn" data-tab="expenseTab">Expenses</button>
+      <button class="tab-btn" data-tab="summaryTab">Summary</button>
+      <button class="tab-btn" data-tab="settingsTab">Settings</button>
+    </div>
+
+    <div id="tripTab" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="margin-bottom:16px;">Add new trip</h2>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="tripDate">Date</label>
+              <input type="date" id="tripDate" />
+            </div>
+            <div class="field">
+              <label for="tripTime">Time</label>
+              <input type="time" id="tripTime" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tripPlace">Place</label>
+            <input type="text" id="tripPlace" placeholder="Example: KLIA / Putrajaya / Serdang" />
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="tripKm">One way KM</label>
+              <input type="number" id="tripKm" min="0" step="0.1" placeholder="Example: 12" />
+            </div>
+            <div class="field">
+              <label for="tripType">Trip option</label>
+              <select id="tripType">
+                <option value="2">2x = Drop, wait, pick up</option>
+                <option value="4">4x = Drop, go home, pick up, go home</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tripIncome">Income received for this trip (RM)</label>
+            <input type="number" id="tripIncome" min="0" step="0.01" placeholder="Example: 35" />
+          </div>
+
+          <div class="field">
+            <label for="tripNote">Note</label>
+            <input type="text" id="tripNote" placeholder="Optional note" />
+          </div>
+
+          <div class="helper-box" id="tripPreview"></div>
+
+          <div style="height:12px"></div>
+          <button class="button" id="saveTripBtn">Save Trip</button>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:16px;">Recent trips</h2>
+          <div id="tripList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="expenseTab" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="margin-bottom:16px;">Add expense</h2>
+          <div class="field">
+            <label for="expenseDate">Date</label>
+            <input type="date" id="expenseDate" />
+          </div>
+          <div class="field">
+            <label for="expenseCategory">Category</label>
+            <select id="expenseCategory">
+              <option value="food">Food</option>
+              <option value="repair">Repair Car</option>
+              <option value="petrol">Petrol</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="expenseAmount">Amount (RM)</label>
+            <input type="number" id="expenseAmount" min="0" step="0.01" placeholder="Example: 20" />
+          </div>
+          <div class="field">
+            <label for="expenseNote">Note</label>
+            <input type="text" id="expenseNote" placeholder="Optional note" />
+          </div>
+          <button class="button" id="saveExpenseBtn">Save Expense</button>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:16px;">Expense tracker</h2>
+          <div class="expense-stats">
+            <div class="soft-box"><div class="stat-label">Food</div><div class="stat-value" id="foodTotal" style="font-size:24px;">RM 0.00</div></div>
+            <div class="soft-box"><div class="stat-label">Repair</div><div class="stat-value" id="repairTotal" style="font-size:24px;">RM 0.00</div></div>
+            <div class="soft-box"><div class="stat-label">Petrol</div><div class="stat-value" id="petrolTotal" style="font-size:24px;">RM 0.00</div></div>
+          </div>
+          <div style="overflow:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th>Note</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="expenseTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="summaryTab" class="tab-panel">
+      <div class="summary-grid">
+        <div class="card">
+          <h2 style="margin-bottom:16px;">Monthly summary</h2>
+          <div class="soft-box" style="margin-bottom:10px;display:flex;justify-content:space-between;"><span>Total trips</span><strong id="sumTrips">0</strong></div>
+          <div class="soft-box" style="margin-bottom:10px;display:flex;justify-content:space-between;"><span>Total active days</span><strong id="sumDays">0</strong></div>
+          <div class="soft-box" style="margin-bottom:10px;display:flex;justify-content:space-between;"><span>Total distance</span><strong id="sumKm">0 km</strong></div>
+          <div class="soft-box money-positive" style="margin-bottom:10px;display:flex;justify-content:space-between;"><span>Total income</span><strong id="sumIncome">RM 0.00</strong></div>
+          <div class="soft-box" style="margin-bottom:10px;display:flex;justify-content:space-between;"><span>Fuel cost from trips</span><strong id="sumFuel">RM 0.00</strong></div>
+          <div class="soft-box money-negative" style="margin-bottom:10px;display:flex;justify-content:space-between;"><span>Other expenses</span><strong id="sumExpenses">RM 0.00</strong></div>
+          <div class="soft-box" style="background:#111827;color:white;display:flex;justify-content:space-between;"><span>Balance left</span><strong id="sumBalance">RM 0.00</strong></div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:16px;">How your options work</h2>
+          <div class="soft-box" style="margin-bottom:12px;">
+            <strong>Option 2x</strong>
+            <p style="margin-top:8px;color:#475569;line-height:1.6;">Drop → Wait → Pick up</p>
+            <p style="margin-top:8px;color:#64748b;">System calculates as one-way KM × 2</p>
+          </div>
+          <div class="soft-box" style="margin-bottom:12px;">
+            <strong>Option 4x</strong>
+            <p style="margin-top:8px;color:#475569;line-height:1.6;">Drop → Go home → Pick up → Go home</p>
+            <p style="margin-top:8px;color:#64748b;">System calculates as one-way KM × 4</p>
+          </div>
+          <div class="soft-box">
+            <strong>Formula used</strong>
+            <p style="margin-top:8px;color:#475569;line-height:1.8;">
+              Fuel used = Total KM ÷ KM per litre<br>
+              Fuel cost = Fuel used × Fuel price per litre<br>
+              Margin = Income − Fuel cost
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="settingsTab" class="tab-panel">
+      <div class="card">
+        <h2 style="margin-bottom:16px;">Car and fuel settings</h2>
+        <div class="settings-grid">
+          <div class="field">
+            <label for="carModel">Car model</label>
+            <input type="text" id="carModel" />
+          </div>
+          <div class="field">
+            <label for="fuelPrice">Fuel price per litre (RM)</label>
+            <input type="number" id="fuelPrice" step="0.01" />
+          </div>
+          <div class="field">
+            <label for="kmPerLitre">KM per litre</label>
+            <input type="number" id="kmPerLitre" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="suggestedRate">Suggested rate per KM</label>
+            <input type="number" id="suggestedRate" step="0.01" />
+          </div>
+        </div>
+        <button class="button" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+
+    <p class="footer-note">Tip: after hosting on GitHub Pages, open it on your phone and choose “Add to Home Screen”.</p>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'grab-tracker-github-pages-v1';
+    const DAYS_TO_KEEP = 31;
+
+    const defaultData = {
+      settings: {
+        carModel: 'Avanza 1.3',
+        fuelPricePerLitre: 2.05,
+        carKmPerLitre: 14,
+        suggestedRatePerKm: 1.30
+      },
+      trips: [],
+      expenses: []
+    };
+
+    function todayStr() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function monthKey(dateStr) {
+      const d = new Date(dateStr);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function formatDate(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-MY', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function money(value) {
+      return new Intl.NumberFormat('en-MY', {
+        style: 'currency',
+        currency: 'MYR',
+        minimumFractionDigits: 2
+      }).format(Number(value || 0));
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+    }
+
+    function pruneOld(items) {
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - DAYS_TO_KEEP);
+      return items.filter(item => new Date(item.date + 'T00:00:00') >= cutoff);
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...defaultData.settings, ...(parsed.settings || {}) },
+          trips: pruneOld(parsed.trips || []),
+          expenses: pruneOld(parsed.expenses || [])
+        };
+      } catch (e) {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadData();
+
+    const els = {
+      currentMonth: document.getElementById('currentMonth'),
+      statTrips: document.getElementById('statTrips'),
+      statDays: document.getElementById('statDays'),
+      statKm: document.getElementById('statKm'),
+      statFuel: document.getElementById('statFuel'),
+      statBalance: document.getElementById('statBalance'),
+      tripPreview: document.getElementById('tripPreview'),
+      tripList: document.getElementById('tripList'),
+      expenseTableBody: document.getElementById('expenseTableBody'),
+      foodTotal: document.getElementById('foodTotal'),
+      repairTotal: document.getElementById('repairTotal'),
+      petrolTotal: document.getElementById('petrolTotal'),
+      sumTrips: document.getElementById('sumTrips'),
+      sumDays: document.getElementById('sumDays'),
+      sumKm: document.getElementById('sumKm'),
+      sumIncome: document.getElementById('sumIncome'),
+      sumFuel: document.getElementById('sumFuel'),
+      sumExpenses: document.getElementById('sumExpenses'),
+      sumBalance: document.getElementById('sumBalance'),
+
+      tripDate: document.getElementById('tripDate'),
+      tripTime: document.getElementById('tripTime'),
+      tripPlace: document.getElementById('tripPlace'),
+      tripKm: document.getElementById('tripKm'),
+      tripType: document.getElementById('tripType'),
+      tripIncome: document.getElementById('tripIncome'),
+      tripNote: document.getElementById('tripNote'),
+      saveTripBtn: document.getElementById('saveTripBtn'),
+
+      expenseDate: document.getElementById('expenseDate'),
+      expenseCategory: document.getElementById('expenseCategory'),
+      expenseAmount: document.getElementById('expenseAmount'),
+      expenseNote: document.getElementById('expenseNote'),
+      saveExpenseBtn: document.getElementById('saveExpenseBtn'),
+
+      carModel: document.getElementById('carModel'),
+      fuelPrice: document.getElementById('fuelPrice'),
+      kmPerLitre: document.getElementById('kmPerLitre'),
+      suggestedRate: document.getElementById('suggestedRate'),
+      saveSettingsBtn: document.getElementById('saveSettingsBtn')
+    };
+
+    function fillDefaults() {
+      els.tripDate.value = todayStr();
+      els.expenseDate.value = todayStr();
+      els.carModel.value = state.settings.carModel;
+      els.fuelPrice.value = state.settings.fuelPricePerLitre;
+      els.kmPerLitre.value = state.settings.carKmPerLitre;
+      els.suggestedRate.value = state.settings.suggestedRatePerKm;
+      els.currentMonth.textContent = new Date().toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
+    }
+
+    function getMonthData() {
+      const current = monthKey(todayStr());
+      const trips = state.trips.filter(t => monthKey(t.date) === current);
+      const expenses = state.expenses.filter(e => monthKey(e.date) === current);
+      return { trips, expenses };
+    }
+
+    function updateTripPreview() {
+      const oneWayKm = Number(els.tripKm.value || 0);
+      const option = Number(els.tripType.value || 2);
+      const income = Number(els.tripIncome.value || 0);
+      const totalKm = oneWayKm * option;
+      const litresUsed = totalKm / Number(state.settings.carKmPerLitre || 1);
+      const fuelCost = litresUsed * Number(state.settings.fuelPricePerLitre || 0);
+      const margin = income - fuelCost;
+      const suggestedFare = totalKm * Number(state.settings.suggestedRatePerKm || 0);
+
+      els.tripPreview.innerHTML = `
+        <div><strong>Calculated total KM:</strong> ${totalKm.toFixed(1)} km</div>
+        <div><strong>Estimated fuel cost:</strong> ${money(fuelCost)}</div>
+        <div><strong>Estimated margin:</strong> ${money(margin)}</div>
+        <div><strong>Suggested fare:</strong> ${money(suggestedFare)}</div>
+      `;
+    }
+
+    function renderTrips() {
+      if (!state.trips.length) {
+        els.tripList.innerHTML = '<div class="empty">No trips yet. Add your first trip.</div>';
+        return;
+      }
+
+      const map = {};
+      state.trips
+        .sort((a, b) => (b.date + (b.time || '')) .localeCompare(a.date + (a.time || '')))
+        .forEach(trip => {
+          if (!map[trip.date]) map[trip.date] = [];
+          map[trip.date].push(trip);
+        });
+
+      els.tripList.innerHTML = Object.keys(map).sort((a, b) => b.localeCompare(a)).map(date => {
+        const trips = map[date];
+        return `
+          <div class="trip-day">
+            <div class="trip-day-header">
+              <h3>${formatDate(date)}</h3>
+              <span class="pill">${trips.length} trip(s)</span>
+            </div>
+            ${trips.map(trip => `
+              <div class="trip-item">
+                <div class="trip-top">
+                  <div>
+                    <div style="font-weight:800;">📍 ${escapeHtml(trip.place)}</div>
+                    <div style="margin-top:6px;color:#64748b;font-size:14px;">⏰ ${trip.time || 'No time'}</div>
+                    <div class="pill-wrap">
+                      <span class="pill dark">${Number(trip.totalKm).toFixed(1)} km</span>
+                      <span class="pill">${trip.tripType}x route</span>
+                      <span class="pill">Fuel ${money(trip.fuelCost)}</span>
+                      <span class="pill">Margin ${money(trip.margin)}</span>
+                    </div>
+                    ${trip.notes ? `<div style="margin-top:8px;color:#64748b;font-size:13px;">Note: ${escapeHtml(trip.notes)}</div>` : ''}
+                  </div>
+                  <button class="small-btn" onclick="deleteTrip('${trip.id}')">Delete</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderExpenses() {
+      if (!state.expenses.length) {
+        els.expenseTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;">No expenses yet.</td></tr>';
+      } else {
+        els.expenseTableBody.innerHTML = state.expenses
+          .slice()
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .map(expense => `
+            <tr>
+              <td>${formatDate(expense.date)}</td>
+              <td style="text-transform:capitalize;">${escapeHtml(expense.category)}</td>
+              <td>${money(expense.amount)}</td>
+              <td>${expense.note ? escapeHtml(expense.note) : '-'}</td>
+              <td><button class="row-action" onclick="deleteExpense('${expense.id}')">Delete</button></td>
+            </tr>
+          `).join('');
+      }
+    }
+
+    function renderSummary() {
+      const { trips, expenses } = getMonthData();
+      const totalIncome = trips.reduce((a, b) => a + Number(b.income || 0), 0);
+      const totalFuel = trips.reduce((a, b) => a + Number(b.fuelCost || 0), 0);
+      const totalKm = trips.reduce((a, b) => a + Number(b.totalKm || 0), 0);
+      const activeDays = new Set(trips.map(t => t.date)).size;
+      const expenseByCategory = { food: 0, repair: 0, petrol: 0 };
+      expenses.forEach(e => { if (expenseByCategory[e.category] !== undefined) expenseByCategory[e.category] += Number(e.amount || 0); });
+      const otherExpenses = expenses.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const balance = totalIncome - otherExpenses;
+
+      els.statTrips.textContent = trips.length;
+      els.statDays.textContent = activeDays;
+      els.statKm.textContent = totalKm.toFixed(1);
+      els.statFuel.textContent = money(totalFuel);
+      els.statBalance.textContent = money(balance);
+
+      els.foodTotal.textContent = money(expenseByCategory.food);
+      els.repairTotal.textContent = money(expenseByCategory.repair);
+      els.petrolTotal.textContent = money(expenseByCategory.petrol);
+
+      els.sumTrips.textContent = trips.length;
+      els.sumDays.textContent = activeDays;
+      els.sumKm.textContent = totalKm.toFixed(1) + ' km';
+      els.sumIncome.textContent = money(totalIncome);
+      els.sumFuel.textContent = money(totalFuel);
+      els.sumExpenses.textContent = money(otherExpenses);
+      els.sumBalance.textContent = money(balance);
+    }
+
+    function renderAll() {
+      saveData();
+      fillDefaults();
+      updateTripPreview();
+      renderTrips();
+      renderExpenses();
+      renderSummary();
+    }
+
+    function clearTripForm() {
+      els.tripDate.value = todayStr();
+      els.tripTime.value = '';
+      els.tripPlace.value = '';
+      els.tripKm.value = '';
+      els.tripType.value = '2';
+      els.tripIncome.value = '';
+      els.tripNote.value = '';
+      updateTripPreview();
+    }
+
+    function clearExpenseForm() {
+      els.expenseDate.value = todayStr();
+      els.expenseCategory.value = 'food';
+      els.expenseAmount.value = '';
+      els.expenseNote.value = '';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function addTrip() {
+      const date = els.tripDate.value;
+      const time = els.tripTime.value;
+      const place = els.tripPlace.value.trim();
+      const baseKm = Number(els.tripKm.value);
+      const tripType = Number(els.tripType.value);
+      const income = Number(els.tripIncome.value || 0);
+      const notes = els.tripNote.value.trim();
+
+      if (!date || !place || !baseKm || baseKm <= 0) {
+        alert('Please fill date, place, and km.');
+        return;
+      }
+
+      const totalKm = baseKm * tripType;
+      const litresUsed = totalKm / Number(state.settings.carKmPerLitre || 1);
+      const fuelCost = litresUsed * Number(state.settings.fuelPricePerLitre || 0);
+      const suggestedFare = totalKm * Number(state.settings.suggestedRatePerKm || 0);
+      const margin = income - fuelCost;
+
+      state.trips.unshift({
+        id: uid(),
+        date,
+        time,
+        place,
+        baseKm,
+        tripType,
+        totalKm,
+        litresUsed,
+        fuelCost,
+        income,
+        margin,
+        suggestedFare,
+        notes
+      });
+
+      state.trips = pruneOld(state.trips);
+      clearTripForm();
+      renderAll();
+    }
+
+    function addExpense() {
+      const date = els.expenseDate.value;
+      const category = els.expenseCategory.value;
+      const amount = Number(els.expenseAmount.value);
+      const note = els.expenseNote.value.trim();
+
+      if (!date || !category || !amount || amount <= 0) {
+        alert('Please fill date, category, and amount.');
+        return;
+      }
+
+      state.expenses.unshift({
+        id: uid(),
+        date,
+        category,
+        amount,
+        note
+      });
+
+      state.expenses = pruneOld(state.expenses);
+      clearExpenseForm();
+      renderAll();
+    }
+
+    function saveSettings() {
+      state.settings.carModel = els.carModel.value.trim() || 'Avanza 1.3';
+      state.settings.fuelPricePerLitre = Number(els.fuelPrice.value || 2.05);
+      state.settings.carKmPerLitre = Number(els.kmPerLitre.value || 14);
+      state.settings.suggestedRatePerKm = Number(els.suggestedRate.value || 1.30);
+      renderAll();
+      alert('Settings saved.');
+    }
+
+    function deleteTrip(id) {
+      state.trips = state.trips.filter(t => t.id !== id);
+      renderAll();
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      renderAll();
+    }
+
+    window.deleteTrip = deleteTrip;
+    window.deleteExpense = deleteExpense;
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    ['input', 'change'].forEach(evt => {
+      els.tripKm.addEventListener(evt, updateTripPreview);
+      els.tripType.addEventListener(evt, updateTripPreview);
+      els.tripIncome.addEventListener(evt, updateTripPreview);
+    });
+
+    els.saveTripBtn.addEventListener('click', addTrip);
+    els.saveExpenseBtn.addEventListener('click', addExpense);
+    els.saveSettingsBtn.addEventListener('click', saveSettings);
+
+    fillDefaults();
+    updateTripPreview();
+    renderAll();
+  </script>
+</body>
+</html>
